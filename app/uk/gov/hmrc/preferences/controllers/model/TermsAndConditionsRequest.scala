@@ -49,16 +49,22 @@ object TermsAndConditionsRequest {
     val reason: String = "Manual Opt Out"
   }
 
+  case object FraudEmailManualOptOut extends Acceptance {
+    val reason: String = "Fraud Email Manual Opt Out"
+  }
+
   implicit val acceptanceReads: Reads[Acceptance] = (
     (__ \ "manualOptOut").readNullable[Boolean] and
+    (__ \ "fraudEmailManualOptOut").readNullable[Boolean] and
       (__ \ "accepted").readNullable[Boolean] and
       (__ \ "optInPage").readNullable[OptInPage] and
       (__ \ "surveyType").readNullable[SurveyType]
-  ) { (manualOptOut, accepted, optInPage, surveyType) =>
-    (manualOptOut, accepted, optInPage) match {
-      case (Some(true), Some(false), _)    => ManualOptOut
-      case (None, Some(accept), optInPage) => UserAcceptance(accept, optInPage, surveyType)
-      case _                               => throw new BadRequestException("Insufficient information")
+  ) { (manualOptOut, fraudEmailManualOptOut, accepted, optInPage, surveyType) =>
+    (manualOptOut, fraudEmailManualOptOut, accepted, optInPage) match {
+      case (Some(true), _ , Some(false), _)       => ManualOptOut
+      case (None, Some(true) , Some(false), _)    => FraudEmailManualOptOut
+      case (None, _, Some(accept), optInPage)     => UserAcceptance(accept, optInPage, surveyType)
+      case _                                      => throw new BadRequestException("Insufficient information")
     }
   }
 
