@@ -20,7 +20,7 @@ import org.scalatestplus.play.PlaySpec
 import play.api.libs.json.{ JsNumber, JsResultException, JsString, Json }
 import uk.gov.hmrc.preferences.model.EmailEventType.*
 import uk.gov.hmrc.preferences.model.Language.English
-import uk.gov.hmrc.preferences.model.OptEventType.{ AdminOptOut, CustomerOptOut, OptIn, ReOptIn, SystemOptOut }
+import uk.gov.hmrc.preferences.model.OptEventType.{ AdminOptOut, CustomerOptOut, OptIn, ReOptIn, SystemOptOut, FraudEmailOptOut}
 import uk.gov.hmrc.preferences.model.PageType.*
 import utils.TestData.{ FIVE, TEST_EMAIL, TEST_EMAIL_ADDRESS, TEST_ENTITY_ID, TEST_TIME_INSTANT, TWO }
 
@@ -67,6 +67,7 @@ class EventSpec extends PlaySpec {
       JsString(optInString).as[OptEventType] mustBe OptIn
       JsString(reOptInString).as[OptEventType] mustBe ReOptIn
       JsString(customerOptOutString).as[OptEventType] mustBe CustomerOptOut
+      JsString(fraudEmailOptOutString).as[OptEventType] mustBe FraudEmailOptOut
     }
 
     "throw the exception for invalid json" in new Setup {
@@ -83,6 +84,7 @@ class EventSpec extends PlaySpec {
       Json.toJson(OptIn) mustBe JsString(optInString)
       Json.toJson(ReOptIn) mustBe JsString(reOptInString)
       Json.toJson(CustomerOptOut) mustBe JsString(customerOptOutString)
+      Json.toJson(FraudEmailOptOut) mustBe JsString(fraudEmailOptOutString)
     }
   }
 
@@ -194,6 +196,7 @@ class EventSpec extends PlaySpec {
     val optInString = "opt-in"
     val reOptInString = "re-opt-in"
     val customerOptOutString = "customer-opt-out"
+    val fraudEmailOptOutString = "fraud-email-opt-out"
 
     val version: Version = Version(TWO, FIVE)
     val optInPage: OptInPage = OptInPage(version = version, cohort = TWO, pageType = IPage)
