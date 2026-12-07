@@ -176,7 +176,7 @@ class OptOutService @Inject() (
     val sendEmail = userInitiatedOptOut && hasPreviouslyAccepted
 
     def createOptOutWithEvent(event: Option[Event], terms: TermsAndConditions) =
-      optOutWithEvent(event, prefs, terms, credentials, bundle.eventType != Some(SystemOptOut))
+      optOutWithEvent(event, prefs, terms, credentials, !bundle.eventType.contains(SystemOptOut))
 
     for {
       _ <- recordGenericOptOutMetric(userInitiatedOptOut, hasPreviouslyAccepted, terms)
@@ -184,7 +184,7 @@ class OptOutService @Inject() (
       newTermsAndConditions = prefs.termsAndConditions
                                 .withTerms(terms, Refused(time, bundle.eventType, bundle.optInPage))
 
-      updatePrintSuppression = bundle.eventType != Some(SystemOptOut)
+      updatePrintSuppression = !bundle.eventType.contains(SystemOptOut)
       preferencesUpdated <- if (terms == GENERIC) {
                               val event = getOptOutEvent(bundle.optInPage, bundle.eventType, lang, prefs, time)
                               createOptOutWithEvent(event, newTermsAndConditions)
