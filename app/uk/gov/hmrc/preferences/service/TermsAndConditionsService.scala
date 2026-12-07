@@ -17,10 +17,10 @@
 package uk.gov.hmrc.preferences.service
 import javax.inject.Inject
 import uk.gov.hmrc.http.HeaderCarrier
-import uk.gov.hmrc.preferences.controllers.model.TermsAndConditionsRequest.ManualOptOut
-import uk.gov.hmrc.preferences.controllers.model.{ Credentials, TermsAndConditionsRequest }
-import uk.gov.hmrc.preferences.model._
-import uk.gov.hmrc.preferences.repository.{ NoEmailForPreference, PreferenceUpdateResult }
+import uk.gov.hmrc.preferences.controllers.model.TermsAndConditionsRequest.{FraudEmailManualOptOut, ManualOptOut}
+import uk.gov.hmrc.preferences.controllers.model.{Credentials, TermsAndConditionsRequest}
+import uk.gov.hmrc.preferences.model.*
+import uk.gov.hmrc.preferences.repository.{NoEmailForPreference, PreferenceUpdateResult}
 
 import scala.concurrent.Future
 
@@ -56,6 +56,17 @@ class TermsAndConditionsService @Inject() (
           .optOutOfDigital(
             entityId,
             Some(ManualOptOut.reason),
+            terms,
+            credentials,
+            OptInBundle(None, TermsAndConditionsRequest.eventType(termsAcceptance)),
+            lang,
+            None
+          )
+      case (TermsAndConditionsRequest.FraudEmailManualOptOut, _) =>
+        optOutService
+          .optOutOfDigital(
+            entityId,
+            Some(FraudEmailManualOptOut.reason),
             terms,
             credentials,
             OptInBundle(None, TermsAndConditionsRequest.eventType(termsAcceptance)),
