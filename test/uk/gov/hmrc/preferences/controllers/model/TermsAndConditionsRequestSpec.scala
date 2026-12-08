@@ -35,8 +35,8 @@ class TermsAndConditionsRequestSpec extends PlaySpec {
     }
 
     "return FraudEmailOptOut eventType if fraud email OptOut is true" in {
-      //val acceptance = FraudEmailOptOut
-      //TermsAndConditionsRequest.eventType(acceptance).get must be(AdminOptOut)
+      val acceptance: Acceptance = FraudEmailManualOptOut
+      TermsAndConditionsRequest.eventType(acceptance).get must be(FraudEmailOptOut)
     }
 
     "return OptIn eventType if accepted on pageType IPage" in {

@@ -17,12 +17,12 @@
 package uk.gov.hmrc.preferences.controllers.model
 
 import play.api.libs.functional.syntax.*
-import play.api.libs.json.{ Json, OWrites, Reads, __ }
+import play.api.libs.json.{Json, OWrites, Reads, __}
 import uk.gov.hmrc.http.BadRequestException
 import uk.gov.hmrc.preferences.model.Event.*
-import uk.gov.hmrc.preferences.model.OptEventType.{ AdminOptOut, CustomerOptOut, CustomerReOptOut, OptIn, ReOptIn }
-import uk.gov.hmrc.preferences.model.PageType.{ AndroidOptInPage, AndroidOptOutPage, AndroidReOptInPage, AndroidReOptOutPage, CYSConfirmPage, IPage, IosOptInPage, IosOptOutPage, IosReOptInPage, IosReOptOutPage, ReOptInPage }
-import uk.gov.hmrc.preferences.model.{ Language, OptEventType, OptInPage, SurveyType }
+import uk.gov.hmrc.preferences.model.OptEventType.{AdminOptOut, CustomerOptOut, CustomerReOptOut, FraudEmailOptOut, OptIn, ReOptIn}
+import uk.gov.hmrc.preferences.model.PageType.{AndroidOptInPage, AndroidOptOutPage, AndroidReOptInPage, AndroidReOptOutPage, CYSConfirmPage, IPage, IosOptInPage, IosOptOutPage, IosReOptInPage, IosReOptOutPage, ReOptInPage}
+import uk.gov.hmrc.preferences.model.{Language, OptEventType, OptInPage, SurveyType}
 
 case class TermsAndConditionsRequest(
   generic: Option[TermsAndConditionsRequest.Acceptance],
@@ -102,6 +102,7 @@ object TermsAndConditionsRequest {
   def eventType(acceptance: Acceptance): Option[OptEventType] =
     acceptance match {
       case ManualOptOut                                                            => Some(AdminOptOut)
+      case FraudEmailManualOptOut                                                  => Some(FraudEmailOptOut)
       case UserAcceptance(true, Some(OptInPage(_, _, IPage)), _)                   => Some(OptIn)
       case UserAcceptance(true, Some(OptInPage(_, _, ReOptInPage)), _)             => Some(ReOptIn)
       case UserAcceptance(false, Some(OptInPage(_, _, IPage | CYSConfirmPage)), _) => Some(CustomerOptOut)
