@@ -53,6 +53,7 @@ enum OptEventType(val entryName: String) extends EventType {
   case CustomerOptOut extends OptEventType("customer-opt-out")
   case CustomerReOptOut extends OptEventType("customer-re-opt-out")
   case AdminOptOut extends OptEventType("admin-opt-out")
+  case FraudEmailOptOut extends OptEventType("fraud-email-opt-out")
   case SystemOptOut extends OptEventType("system-opt-out")
   case SystemOptOutMissingEmail extends OptEventType("system-opt-out-missing-email")
   case ReOptInModifiedJourney extends OptEventType("re-opt-in-modified-journey")

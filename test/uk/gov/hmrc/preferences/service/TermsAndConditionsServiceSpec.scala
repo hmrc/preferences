@@ -31,7 +31,7 @@ import scala.concurrent.Future
 class TermsAndConditionsServiceSpec extends PlaySpec with ScalaFutures {
 
   "Terms and conditions service" should {
-    implicit val hc = HeaderCarrier()
+    implicit val hc: HeaderCarrier = HeaderCarrier()
 
     "save generic terms as a manual acceptance" in new TestCase {
       val entityId = EntityId("entity-id")
@@ -58,6 +58,35 @@ class TermsAndConditionsServiceSpec extends PlaySpec with ScalaFutures {
 
       val result: PreferenceUpdateResult =
         termsAndConditionsService.handleTermsAndConditionsRequest(entityId, termsAndConditionsRequest, None).futureValue
+      result must be(PreferenceUpdated)
+    }
+
+    "save generic terms as a FraudEmailManualOptOut acceptance" in new TestCase {
+      val entityId = EntityId("entity-id")
+      val termsAndConditionsRequest = TermsAndConditionsRequest(
+        generic = Some(TermsAndConditionsRequest.FraudEmailManualOptOut),
+        email = Some("email"),
+        returnText = Some("return-text"),
+        returnUrl = Some("return-url"),
+        language = Some(Language.English)
+      )
+
+      when(
+        mockOptOutService.optOutOfDigital(
+          any[EntityId],
+          any[Option[String]],
+          any[String],
+          any[Option[Credentials]],
+          any[OptInBundle],
+          any[Option[Language]],
+          any[Option[SurveyType]]
+        )(any[HeaderCarrier])
+      )
+        .thenReturn(Future.successful(PreferenceUpdated))
+
+      val result: PreferenceUpdateResult =
+        termsAndConditionsService.handleTermsAndConditionsRequest(entityId, termsAndConditionsRequest, None).futureValue
+
       result must be(PreferenceUpdated)
     }
 
@@ -102,8 +131,8 @@ class TermsAndConditionsServiceSpec extends PlaySpec with ScalaFutures {
     }
   }
   trait TestCase {
-    val mockOptInService = mock[OptInService]
-    val mockOptOutService = mock[OptOutService]
+    val mockOptInService: OptInService = mock[OptInService]
+    val mockOptOutService: OptOutService = mock[OptOutService]
 
     lazy val termsAndConditionsService: TermsAndConditionsService = new TermsAndConditionsService(
       optInService = mockOptInService,
