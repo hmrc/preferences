@@ -19,11 +19,11 @@ package uk.gov.hmrc.preferences.controllers.model
 import org.scalatestplus.play.PlaySpec
 import play.api.libs.json.Json
 import uk.gov.hmrc.http.BadRequestException
-import uk.gov.hmrc.preferences.controllers.model.TermsAndConditionsRequest.{Acceptance, FraudEmailManualOptOut, ManualOptOut, UserAcceptance}
-import uk.gov.hmrc.preferences.model.OptEventType.{AdminOptOut, CustomerOptOut, CustomerReOptOut, FraudEmailOptOut, OptIn, ReOptIn}
+import uk.gov.hmrc.preferences.controllers.model.TermsAndConditionsRequest.{ Acceptance, FraudEmailManualOptOut, ManualOptOut, UserAcceptance }
+import uk.gov.hmrc.preferences.model.OptEventType.{ AdminOptOut, CustomerOptOut, CustomerReOptOut, FraudEmailOptOut, OptIn, ReOptIn }
 import uk.gov.hmrc.preferences.model.PageType.CYSConfirmPage
-import uk.gov.hmrc.preferences.model.{Language, OptInPage, PageType, Version}
-import utils.TestData.{FIVE, TEST_EMAIL, TWO}
+import uk.gov.hmrc.preferences.model.{ Language, OptInPage, PageType, Version }
+import utils.TestData.{ FIVE, TEST_EMAIL, TWO }
 
 class TermsAndConditionsRequestSpec extends PlaySpec {
 
@@ -149,7 +149,10 @@ class TermsAndConditionsRequestSpec extends PlaySpec {
           |}""".stripMargin
 
       Json.parse(fraudEmailOptOutJsonString).as[Acceptance] mustBe UserAcceptance(
-        true, Some(OptInPage(Version(2,5), cohort = 2, pageType = CYSConfirmPage)), None)
+        true,
+        Some(OptInPage(Version(2, 5), cohort = 2, pageType = CYSConfirmPage)),
+        None
+      )
     }
   }
 

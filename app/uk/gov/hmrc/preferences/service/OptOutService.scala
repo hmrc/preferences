@@ -19,21 +19,21 @@ package uk.gov.hmrc.preferences.service
 import play.api.Logger
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.preferences.CurrentTime
-import uk.gov.hmrc.play.audit.model.{AuditAsMagnet, TransactionSuccess}
+import uk.gov.hmrc.play.audit.model.{ AuditAsMagnet, TransactionSuccess }
 import uk.gov.hmrc.preferences.Auditable
 import uk.gov.hmrc.preferences.connector.EmailConnector
 import uk.gov.hmrc.preferences.controllers.model.Credentials
-import uk.gov.hmrc.preferences.model.OptEventType.{AdminOptOut, CustomerOptOut, CustomerReOptOut, FraudEmailOptOut, SystemOptOut}
+import uk.gov.hmrc.preferences.model.OptEventType.{ AdminOptOut, CustomerOptOut, CustomerReOptOut, FraudEmailOptOut, SystemOptOut }
 import uk.gov.hmrc.preferences.model.MessageDeliveryFormat.Paper
-import uk.gov.hmrc.preferences.model.TermsAndConditions.{Accepted, GENERIC, Refused}
+import uk.gov.hmrc.preferences.model.TermsAndConditions.{ Accepted, GENERIC, Refused }
 import uk.gov.hmrc.preferences.model.*
 import uk.gov.hmrc.preferences.repository.PreferencesMetricsRepository.*
 import uk.gov.hmrc.preferences.repository.*
 
 import java.time.Instant
-import javax.inject.{Inject, Named, Singleton}
+import javax.inject.{ Inject, Named, Singleton }
 import scala.annotation.unused
-import scala.concurrent.{ExecutionContext, Future}
+import scala.concurrent.{ ExecutionContext, Future }
 
 @Singleton
 class OptOutService @Inject() (

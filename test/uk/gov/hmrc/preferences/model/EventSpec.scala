@@ -20,7 +20,7 @@ import org.scalatestplus.play.PlaySpec
 import play.api.libs.json.{ JsNumber, JsResultException, JsString, Json }
 import uk.gov.hmrc.preferences.model.EmailEventType.*
 import uk.gov.hmrc.preferences.model.Language.English
-import uk.gov.hmrc.preferences.model.OptEventType.{ AdminOptOut, CustomerOptOut, OptIn, ReOptIn, SystemOptOut, FraudEmailOptOut}
+import uk.gov.hmrc.preferences.model.OptEventType.{ AdminOptOut, CustomerOptOut, FraudEmailOptOut, OptIn, ReOptIn, SystemOptOut }
 import uk.gov.hmrc.preferences.model.PageType.*
 import utils.TestData.{ FIVE, TEST_EMAIL, TEST_EMAIL_ADDRESS, TEST_ENTITY_ID, TEST_TIME_INSTANT, TWO }
 
