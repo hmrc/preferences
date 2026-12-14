@@ -23,7 +23,7 @@ import uk.gov.hmrc.play.audit.model.{ AuditAsMagnet, TransactionSuccess }
 import uk.gov.hmrc.preferences.Auditable
 import uk.gov.hmrc.preferences.connector.EmailConnector
 import uk.gov.hmrc.preferences.controllers.model.Credentials
-import uk.gov.hmrc.preferences.model.OptEventType.{ AdminOptOut, CustomerOptOut, CustomerReOptOut, SystemOptOut }
+import uk.gov.hmrc.preferences.model.OptEventType.{ AdminOptOut, CustomerOptOut, CustomerReOptOut, FraudEmailOptOut, SystemOptOut }
 import uk.gov.hmrc.preferences.model.MessageDeliveryFormat.Paper
 import uk.gov.hmrc.preferences.model.TermsAndConditions.{ Accepted, GENERIC, Refused }
 import uk.gov.hmrc.preferences.model.*
@@ -103,10 +103,13 @@ class OptOutService @Inject() (
   )(implicit hc: HeaderCarrier): Future[PreferenceUpdateResult] =
     withCurrentTime { time =>
       (maybePrefs, terms) match {
-        case (Some(prefs), _) => optOut(prefs, time, terms, creds, reason, bundle, lang, surveyType)
+        case (Some(prefs), _) =>
+          optOut(prefs, time, terms, creds, reason, bundle, lang, surveyType)
+
         case (None, GENERIC) =>
           val genericPrefs = createNewGenericPreferences(entityId, time, bundle)
           optOut(genericPrefs, time, terms, creds, reason, bundle, lang, surveyType)
+
         case _ => Future.successful(NoTermsAndConditions)
       }
     }
@@ -130,10 +133,16 @@ class OptOutService @Inject() (
     (optInPage, eventType, language) match {
       case (Some(page), Some(CustomerOptOut), Some(lang)) =>
         Some(CustomerOptOutEvent(CustomerOptOut, page, prefs.entityId, time, lang, paperless = Some(false)))
+
       case (Some(page), Some(CustomerReOptOut), Some(lang)) =>
         Some(CustomerOptOutEvent(CustomerReOptOut, page, prefs.entityId, time, lang, paperless = Some(false)))
+
       case (_, Some(AdminOptOut), _) =>
         Some(AdminOptOutEvent(AdminOptOut, prefs.entityId, time, paperless = Some(false)))
+
+      case (_, Some(FraudEmailOptOut), _) =>
+        Some(AdminOptOutEvent(FraudEmailOptOut, prefs.entityId, time, paperless = Some(false)))
+
       case (_, Some(SystemOptOut), _) =>
         Some(SystemOptOutEvent(SystemOptOut, prefs.entityId, time, paperless = Some(false)))
 
@@ -161,7 +170,6 @@ class OptOutService @Inject() (
     lang: Option[Language],
     surveyType: Option[SurveyType]
   )(implicit hc: HeaderCarrier): Future[PreferenceUpdateResult] = {
-
     val prefs = inputprefs
       .copy(surveys = (surveyType, inputprefs.surveys) match {
         case (None, oss)         => oss
@@ -176,7 +184,7 @@ class OptOutService @Inject() (
     val sendEmail = userInitiatedOptOut && hasPreviouslyAccepted
 
     def createOptOutWithEvent(event: Option[Event], terms: TermsAndConditions) =
-      optOutWithEvent(event, prefs, terms, credentials, bundle.eventType != Some(SystemOptOut))
+      optOutWithEvent(event, prefs, terms, credentials, !bundle.eventType.contains(SystemOptOut))
 
     for {
       _ <- recordGenericOptOutMetric(userInitiatedOptOut, hasPreviouslyAccepted, terms)
@@ -184,7 +192,7 @@ class OptOutService @Inject() (
       newTermsAndConditions = prefs.termsAndConditions
                                 .withTerms(terms, Refused(time, bundle.eventType, bundle.optInPage))
 
-      updatePrintSuppression = bundle.eventType != Some(SystemOptOut)
+      updatePrintSuppression = !bundle.eventType.contains(SystemOptOut)
       preferencesUpdated <- if (terms == GENERIC) {
                               val event = getOptOutEvent(bundle.optInPage, bundle.eventType, lang, prefs, time)
                               createOptOutWithEvent(event, newTermsAndConditions)

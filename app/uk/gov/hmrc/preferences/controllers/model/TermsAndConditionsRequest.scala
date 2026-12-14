@@ -20,7 +20,7 @@ import play.api.libs.functional.syntax.*
 import play.api.libs.json.{ Json, OWrites, Reads, __ }
 import uk.gov.hmrc.http.BadRequestException
 import uk.gov.hmrc.preferences.model.Event.*
-import uk.gov.hmrc.preferences.model.OptEventType.{ AdminOptOut, CustomerOptOut, CustomerReOptOut, OptIn, ReOptIn }
+import uk.gov.hmrc.preferences.model.OptEventType.{ AdminOptOut, CustomerOptOut, CustomerReOptOut, FraudEmailOptOut, OptIn, ReOptIn }
 import uk.gov.hmrc.preferences.model.PageType.{ AndroidOptInPage, AndroidOptOutPage, AndroidReOptInPage, AndroidReOptOutPage, CYSConfirmPage, IPage, IosOptInPage, IosOptOutPage, IosReOptInPage, IosReOptOutPage, ReOptInPage }
 import uk.gov.hmrc.preferences.model.{ Language, OptEventType, OptInPage, SurveyType }
 
@@ -49,16 +49,22 @@ object TermsAndConditionsRequest {
     val reason: String = "Manual Opt Out"
   }
 
+  case object FraudEmailManualOptOut extends Acceptance {
+    val reason: String = "Fraud Email Manual Opt Out"
+  }
+
   implicit val acceptanceReads: Reads[Acceptance] = (
     (__ \ "manualOptOut").readNullable[Boolean] and
+      (__ \ "fraudEmailManualOptOut").readNullable[Boolean] and
       (__ \ "accepted").readNullable[Boolean] and
       (__ \ "optInPage").readNullable[OptInPage] and
       (__ \ "surveyType").readNullable[SurveyType]
-  ) { (manualOptOut, accepted, optInPage, surveyType) =>
-    (manualOptOut, accepted, optInPage) match {
-      case (Some(true), Some(false), _)    => ManualOptOut
-      case (None, Some(accept), optInPage) => UserAcceptance(accept, optInPage, surveyType)
-      case _                               => throw new BadRequestException("Insufficient information")
+  ) { (manualOptOut, fraudEmailManualOptOut, accepted, optInPage, surveyType) =>
+    (manualOptOut, fraudEmailManualOptOut, accepted, optInPage) match {
+      case (Some(true), _, Some(false), _)    => ManualOptOut
+      case (None, Some(true), Some(false), _) => FraudEmailManualOptOut
+      case (None, _, Some(accept), optInPage) => UserAcceptance(accept, optInPage, surveyType)
+      case _                                  => throw new BadRequestException("Insufficient information")
     }
   }
 
@@ -96,6 +102,7 @@ object TermsAndConditionsRequest {
   def eventType(acceptance: Acceptance): Option[OptEventType] =
     acceptance match {
       case ManualOptOut                                                            => Some(AdminOptOut)
+      case FraudEmailManualOptOut                                                  => Some(FraudEmailOptOut)
       case UserAcceptance(true, Some(OptInPage(_, _, IPage)), _)                   => Some(OptIn)
       case UserAcceptance(true, Some(OptInPage(_, _, ReOptInPage)), _)             => Some(ReOptIn)
       case UserAcceptance(false, Some(OptInPage(_, _, IPage | CYSConfirmPage)), _) => Some(CustomerOptOut)

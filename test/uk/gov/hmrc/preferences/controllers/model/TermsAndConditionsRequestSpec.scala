@@ -19,8 +19,8 @@ package uk.gov.hmrc.preferences.controllers.model
 import org.scalatestplus.play.PlaySpec
 import play.api.libs.json.Json
 import uk.gov.hmrc.http.BadRequestException
-import uk.gov.hmrc.preferences.controllers.model.TermsAndConditionsRequest.{ ManualOptOut, UserAcceptance }
-import uk.gov.hmrc.preferences.model.OptEventType.{ AdminOptOut, CustomerOptOut, CustomerReOptOut, OptIn, ReOptIn }
+import uk.gov.hmrc.preferences.controllers.model.TermsAndConditionsRequest.{ Acceptance, FraudEmailManualOptOut, ManualOptOut, UserAcceptance }
+import uk.gov.hmrc.preferences.model.OptEventType.{ AdminOptOut, CustomerOptOut, CustomerReOptOut, FraudEmailOptOut, OptIn, ReOptIn }
 import uk.gov.hmrc.preferences.model.PageType.CYSConfirmPage
 import uk.gov.hmrc.preferences.model.{ Language, OptInPage, PageType, Version }
 import utils.TestData.{ FIVE, TEST_EMAIL, TWO }
@@ -32,6 +32,11 @@ class TermsAndConditionsRequestSpec extends PlaySpec {
     "return AdminOptOut eventType if adminOptOut is true" in {
       val acceptance = ManualOptOut
       TermsAndConditionsRequest.eventType(acceptance).get must be(AdminOptOut)
+    }
+
+    "return FraudEmailOptOut eventType if fraud email OptOut is true" in {
+      val acceptance: Acceptance = FraudEmailManualOptOut
+      TermsAndConditionsRequest.eventType(acceptance).get must be(FraudEmailOptOut)
     }
 
     "return OptIn eventType if accepted on pageType IPage" in {
@@ -112,24 +117,97 @@ class TermsAndConditionsRequestSpec extends PlaySpec {
     }
   }
 
+  "acceptanceReads" should {
+    "read the json with Fraud Email Opt Out correctly" in {
+      import TermsAndConditionsRequest.acceptanceReads
+
+      val fraudEmailOptOutJsonString: String =
+        """{"accepted":false,
+          |"fraudEmailManualOptOut":true
+          |}""".stripMargin
+
+      Json.parse(fraudEmailOptOutJsonString).as[Acceptance] mustBe FraudEmailManualOptOut
+    }
+
+    "read the json with Manual Opt Out correctly" in {
+      import TermsAndConditionsRequest.acceptanceReads
+
+      val fraudEmailOptOutJsonString: String =
+        """{"accepted":false,
+          |"manualOptOut":true
+          |}""".stripMargin
+
+      Json.parse(fraudEmailOptOutJsonString).as[Acceptance] mustBe ManualOptOut
+    }
+
+    "read the json with optInPage and accept as true" in {
+      import TermsAndConditionsRequest.acceptanceReads
+
+      val fraudEmailOptOutJsonString: String =
+        """{"accepted":true,
+          |"optInPage":{"version":{"major":2,"minor":5},"cohort":2,"pageType":"CYSConfirmPage"}
+          |}""".stripMargin
+
+      Json.parse(fraudEmailOptOutJsonString).as[Acceptance] mustBe UserAcceptance(
+        true,
+        Some(OptInPage(Version(2, 5), cohort = 2, pageType = CYSConfirmPage)),
+        None
+      )
+    }
+  }
+
   "genericTermsAndConditionsUpdateReads" should {
     import TermsAndConditionsRequest.{ acceptanceReads, genericTermsAndConditionsUpdateReads }
 
-    "read the json correctly" in {
-      val validOptInJsonString: String =
-        """{"generic":{"accepted":true,"optInPage":{"version":{"major":2,"minor":5},"cohort":2,"pageType":"CYSConfirmPage"}},
-          |"email":"test@test.com"
-          |}""".stripMargin
+    "read the json correctly" when {
+      "accepted is true and OptInPage are present" in {
+        val validOptInJsonString: String =
+          """{"generic":{"accepted":true,"optInPage":{"version":{"major":2,"minor":5},"cohort":2,"pageType":"CYSConfirmPage"}},
+            |"email":"test@test.com"
+            |}""".stripMargin
 
-      val termsAndConditionReq = TermsAndConditionsRequest(
-        generic =
-          Some(UserAcceptance(accepted = true, optInPage = Some(OptInPage(Version(TWO, FIVE), TWO, CYSConfirmPage)))),
-        email = Some(TEST_EMAIL),
-        returnText = None,
-        returnUrl = None
-      )
+        val termsAndConditionReq = TermsAndConditionsRequest(
+          generic =
+            Some(UserAcceptance(accepted = true, optInPage = Some(OptInPage(Version(TWO, FIVE), TWO, CYSConfirmPage)))),
+          email = Some(TEST_EMAIL),
+          returnText = None,
+          returnUrl = None
+        )
 
-      Json.parse(validOptInJsonString).as[TermsAndConditionsRequest] mustBe termsAndConditionReq
+        Json.parse(validOptInJsonString).as[TermsAndConditionsRequest] mustBe termsAndConditionReq
+      }
+
+      "Fraud Email Manual Opt Out is present" in {
+        val validOptInJsonString: String =
+          """{"generic":{"accepted":false, "fraudEmailManualOptOut":true},
+            |"email":"test@test.com"
+            |}""".stripMargin
+
+        val termsAndConditionReq = TermsAndConditionsRequest(
+          generic = Some(FraudEmailManualOptOut),
+          email = Some(TEST_EMAIL),
+          returnText = None,
+          returnUrl = None
+        )
+
+        Json.parse(validOptInJsonString).as[TermsAndConditionsRequest] mustBe termsAndConditionReq
+      }
+
+      "Manual Opt Out is present" in {
+        val validOptInJsonString: String =
+          """{"generic":{"accepted":false, "manualOptOut":true},
+            |"email":"test@test.com"
+            |}""".stripMargin
+
+        val termsAndConditionReq = TermsAndConditionsRequest(
+          generic = Some(ManualOptOut),
+          email = Some(TEST_EMAIL),
+          returnText = None,
+          returnUrl = None
+        )
+
+        Json.parse(validOptInJsonString).as[TermsAndConditionsRequest] mustBe termsAndConditionReq
+      }
     }
 
     "throw the exception for the invalid json" in {
